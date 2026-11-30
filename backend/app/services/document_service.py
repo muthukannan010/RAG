@@ -18,7 +18,9 @@ SUPPORTED_DOCUMENT_EXTENSIONS = (
     ".txt",
     ".csv",
     ".md",
+    ".markdown",
     ".html",
+    ".htm",
     ".json",
     ".xml",
 )

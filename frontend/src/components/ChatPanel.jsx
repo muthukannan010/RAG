@@ -78,7 +78,7 @@ export default function ChatPanel({
             <h2>Ask your documents anything.</h2>
 
             <p>
-              Search your uploaded PDFs and explore the passages
+              Search your uploaded documents and explore the passages
               that support the results.
             </p>
 
@@ -162,8 +162,8 @@ export default function ChatPanel({
           <button
             className="composer-attach"
             type="button"
-            title="Upload a PDF"
-            aria-label="Upload a PDF"
+            title="Upload a document"
+            aria-label="Upload a document"
             onClick={onUploadClick}
             disabled={isBusy}
           >

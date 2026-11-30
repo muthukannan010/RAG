@@ -295,7 +295,7 @@ function App() {
         ref={fileInputRef}
         className="hidden-file-input"
         type="file"
-        accept=".pdf,.docx,.pptx,.xlsx,.txt,.csv,.md,.html,.json,.xml"
+        accept=".pdf,.docx,.pptx,.xlsx,.txt,.csv,.md,.markdown,.html,.htm,.json,.xml"
         onChange={handleFileChange}
         disabled={isBusy}
         aria-label="Select a document"

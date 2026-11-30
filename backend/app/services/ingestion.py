@@ -6,6 +6,7 @@ from io import BytesIO
 from pathlib import Path
 from typing import Any
 
+from bs4 import BeautifulSoup
 from unstructured.partition.auto import partition
 from unstructured.partition.text import partition_text
 
@@ -27,6 +28,7 @@ SUPPORTED_DOCUMENT_FORMATS = {
     ".txt",
     ".csv",
     ".md",
+    ".markdown",
     ".html",
     ".htm",
     ".json",
@@ -308,27 +310,48 @@ def _normalize_unstructured_elements(
             )
             continue
 
-        context = [
-            f"Source: {filename}",
-            f"Element: {category}",
-        ]
+        element_metadata = {
+            "filename": filename,
+            "format": (
+                "markdown"
+                if extension in {".md", ".markdown"}
+                else "html"
+                if extension in {".html", ".htm"}
+                else extension.lstrip(".")
+            ),
+            "element_type": category,
+            "element_index": element_index,
+        }
+
         if extension == ".pptx":
-            context.append(
-                f"Slide: {raw_page_number or page['page_number']}"
+            element_metadata["slide_number"] = (
+                raw_page_number or page["page_number"]
             )
         elif extension == ".xlsx":
             if page_name:
-                context.append(f"Sheet: {page_name}")
+                element_metadata["sheet_name"] = page_name
         elif raw_page_number is not None:
-            context.append(f"Page: {raw_page_number}")
+            element_metadata["page_number"] = raw_page_number
 
         if section:
-            context.append(f"Section: {section}")
+            element_metadata["section_path"] = [section]
+        if category_key == "table":
+            element_metadata["table_index"] = sum(
+                1
+                for previous in elements[:element_index]
+                if str(
+                    getattr(previous, "category", "")
+                ).lower() == "table"
+            )
+            table_html = getattr(metadata, "text_as_html", None)
+            if table_html:
+                element_metadata["table_html"] = str(table_html)
 
         page["blocks"].append(
             {
-                "text": f"[{' | '.join(context)}]\n{text}",
+                "text": text,
                 "bbox": [],
+                "metadata": element_metadata,
             }
         )
 
@@ -360,6 +383,31 @@ def _extract_unstructured_elements(
                     indent=2,
                 )
             )
+        elif extension in {
+            ".txt",
+            ".md",
+            ".markdown",
+            ".csv",
+            ".xml",
+        }:
+            try:
+                text = document_bytes.decode("utf-8-sig")
+            except UnicodeDecodeError as exc:
+                raise ValueError(
+                    f"'{filename}' must contain UTF-8 text."
+                ) from exc
+            elements = partition_text(text=text)
+        elif extension in {".html", ".htm"}:
+            try:
+                html = document_bytes.decode("utf-8-sig")
+            except UnicodeDecodeError as exc:
+                raise ValueError(
+                    f"'{filename}' must contain UTF-8 text."
+                ) from exc
+            soup = BeautifulSoup(html, "html.parser")
+            for tag in soup(["script", "style", "noscript"]):
+                tag.decompose()
+            elements = partition_text(text=soup.get_text("\n"))
         else:
             elements = partition(
                 file=BytesIO(document_bytes),

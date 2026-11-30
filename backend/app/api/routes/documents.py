@@ -37,7 +37,9 @@ SUPPORTED_UPLOAD_EXTENSIONS = (
     ".txt",
     ".csv",
     ".md",
+    ".markdown",
     ".html",
+    ".htm",
     ".json",
     ".xml",
 )
@@ -59,7 +61,9 @@ DOCUMENT_MEDIA_TYPES = {
     ".txt": "text/plain",
     ".csv": "text/csv",
     ".md": "text/markdown",
+    ".markdown": "text/markdown",
     ".html": "text/html",
+    ".htm": "text/html",
     ".json": "application/json",
     ".xml": "application/xml",
 }
