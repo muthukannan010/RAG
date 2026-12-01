@@ -103,6 +103,40 @@ def test_one_chunk_preserves_all_contributing_docx_elements():
     )
 
 
+def test_plain_text_chunks_keep_clean_text_and_format_metadata():
+    pages = extract_document_pages(
+        b"Alpha paragraph.\n\nBeta paragraph.",
+        filename="notes.txt",
+    )
+
+    chunks = chunk_pages(
+        pages,
+        chunk_size=1000,
+        chunk_overlap=100,
+    )
+
+    assert chunks
+    assert "Source:" not in chunks[0]["text"]
+    assert "Element:" not in chunks[0]["text"]
+    assert "Alpha paragraph." in chunks[0]["text"]
+    metadata = chunks[0]["provenance"][0]
+    assert metadata["filename"] == "notes.txt"
+    assert metadata["format"] == "txt"
+    assert metadata["element_index"] >= 0
+
+
+def test_markdown_alias_keeps_format_metadata():
+    pages = extract_document_pages(
+        b"# Overview\n\nMarkdown content.",
+        filename="guide.markdown",
+    )
+
+    assert pages
+    block = pages[0]["blocks"][0]
+    assert block["metadata"]["format"] == "markdown"
+    assert block["metadata"]["filename"] == "guide.markdown"
+
+
 def test_large_docx_element_keeps_provenance_and_text_ranges():
     text = "A long sentence with useful content. " * 20
     pages = [
